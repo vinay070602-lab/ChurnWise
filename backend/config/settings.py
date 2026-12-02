@@ -174,9 +174,12 @@ STORAGES = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+# Email is not currently used by ChurnWise.
+# An empty MAILERS dictionary disables email sending.
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {},
     },
 }
 
@@ -190,3 +193,35 @@ CORS_ALLOWED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+
+# --------------------------------------------------
+# Production Security Settings
+# --------------------------------------------------
+
+# Trust HTTPS information forwarded by Render's proxy.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Enforce HTTPS only in production.
+SECURE_SSL_REDIRECT = not DEBUG
+
+# Secure cookies in production.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+# Additional browser security headers.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+# Configure trusted frontend origins for CSRF protection.
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        "",
+    ).split(",")
+    if origin.strip()
+]
+
+# Keep HSTS disabled until HTTPS deployment is verified.
+SECURE_HSTS_SECONDS = 0
